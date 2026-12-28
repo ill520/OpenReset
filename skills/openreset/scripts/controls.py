@@ -23,7 +23,7 @@ class ControlError(Exception):
 def repo_name(value):
     if (not isinstance(value, str) or not REPO.fullmatch(value)
             or value.split("/")[1] in {".", ".."}):
-        raise ControlError("仓库请写作 owner/repo，例如 ill520/OpenReset。")
+        raise ControlError("仓库请写作 owner/repo，例如 octocat/Hello-World。")
     return value.lower()
 
 
@@ -185,15 +185,17 @@ def receipt(answer, order, visited):
         if result == "skip":
             skipped.append(name)
             continue
-        if result != order["mode"]:
+        expected = "ready" if order["mode"] == "pr" else order["mode"]
+        if result != expected:
             raise ControlError("交付类型与授权不一致，请人工核对。")
         entry = {"repo": name}
-        if result == "optimize":
+        if result == "optimize" or (result == "ready" and order.get("prior_mode") != "patch"):
             entry["comparison"] = comparison(item, name)
-        if result == "pr":
-            if not re.fullmatch(r"https://github\.com/" + re.escape(name) + r"/pull/[1-9][0-9]*",
-                                evidence, re.IGNORECASE):
-                raise ControlError("PR 链接与目标仓库不一致。")
-            entry["url"] = evidence
+        if result == "ready":
+            if (order["limit"] != 1 or item.get("tests_passed") is not True
+                    or item.get("review_passed") is not True or not isinstance(item.get("delivery"), dict)):
+                raise ControlError("投稿需要单项目、已回测且独立复核通过的改动包。")
+            # Only in memory. The coordinator removes it before writing any checkpoint.
+            entry["delivery"] = item["delivery"]
         done.append(entry)
     return done, skipped, report["more"]

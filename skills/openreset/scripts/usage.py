@@ -14,9 +14,11 @@ class LimitError(Exception):
 
 
 def cli_environment():
-    # Only ChatGPT sign-in is supported. Never fall back to API-key billing.
+    # The cloud CLI has no use for the local publisher's GitHub credentials.
     return {k: v for k, v in os.environ.items()
-            if k.upper() not in {"OPENAI_API_KEY", "CODEX_API_KEY"}}
+            if k.upper() not in {"OPENAI_API_KEY", "CODEX_API_KEY", "GH_TOKEN", "GITHUB_TOKEN",
+                                 "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN",
+                                 "GH_CONFIG_DIR", "GIT_ASKPASS", "SSH_AUTH_SOCK"}}
 
 
 def _rpc(proc):

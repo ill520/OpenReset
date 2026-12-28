@@ -26,7 +26,13 @@ $skill-installer Install OpenReset from https://github.com/ill520/OpenReset/tree
 $openreset Use 30% of my remaining allowance for up to 30 minutes. Optimize 2 Python projects. No PRs.
 ```
 
-**3　Compare the results.** Keep the cloud thread ID. Review the diff, reproduction commands and test results in that thread before authorizing a PR.
+**3　Choose whether to publish.** Request PRs in your first message to authorize the batch. There are no per-project prompts. Only links verified by the local publisher count.
+
+```text
+$openreset Optimize 5 projects and open PRs directly once the tests pass.
+```
+
+Every installation uses the current user's local GitHub CLI (`gh`) account. **No ChatGPT GitHub plugin connection is required.** If you have never signed in, run [`gh auth login`](https://cli.github.com/manual/gh_auth_login) once in your own terminal. Never paste a token into chat.
 
 The defaults are **10 projects, 60 minutes and up to 2 projects per round**. The batch may use 100% of the remaining allowance while reserving 10% of each window's total capacity. With 40% left in a window, the example above budgets 12 percentage points. Dispatch stops when any window hits its limit.
 
@@ -40,7 +46,7 @@ The defaults are **10 projects, 60 minutes and up to 2 projects per round**. The
 | Follow up | `$openreset Show progress` · `$openreset Pause` · `$openreset Continue` |
 | Submit a reviewed change | `$openreset Open a PR for the change I just approved. Follow the project's contribution rules.` |
 
-> **Before you start**　Local dispatch requires Python 3, a signed-in Codex CLI with `codex exec --cloud` support and a runnable default cloud environment. Even a connection check uses your allowance. GitHub access depends on cloud permissions. Never paste credentials into chat.
+> **Before you start**　Local dispatch requires Python 3, a signed-in Codex CLI with `codex exec --cloud` support and a runnable default cloud environment. Even a connection check uses your allowance. Cloud access to public GitHub pages and APIs is required. Only publishing requires a local GitHub login.
 
 ## How to judge a GPT refactor
 
@@ -55,18 +61,24 @@ The defaults are **10 projects, 60 minutes and up to 2 projects per round**. The
 
 **Look for consistent human effort.** Defaults are 0–10 stars, at least six months between the first and latest meaningful human changes and activity within 90 days. Adjust the language, stars and either time window in your prompt. Bot updates don't count.
 
-**Respect maintainers' time.** Check similar PRs and contribution markers across open, closed and merged PRs. Automatic submission requires explicit maintainer acceptance of automated PRs, user authorization and passing quality checks. Other eligible projects need individual confirmation. Skip projects that prohibit AI contributions.
+**Respect maintainers' time.** Check similar PRs and contribution markers across open, closed and merged PRs. Automatic submission requires explicit maintainer acceptance of automated PRs, user authorization and passing quality checks. The local publisher verifies an explicit invitation for automated PRs in the upstream README or contribution guide at the tested revision. Projects without this evidence are skipped. Skip projects that prohibit AI contributions.
 
 **Want help with your project?** Add the GitHub topic `tokens-for-everyone` and describe a concrete need in an issue. This gives your project priority for review. We still consider maintenance, original work and the request itself. The topic alone does not authorize automated PRs.
 
+## From cloud to local publication
+
+1. **Develop in the cloud.** When network policy permits, the worker reads public repositories anonymously, refactors, tests and independently reviews the change. It never opens forks or PRs. Incomplete history or rate limits pause the work.
+2. **Verify locally.** In PR mode only, the [publisher](skills/openreset/scripts/publish.py) uses local `gh` to verify the account, repository ID, upstream commit, contribution policy and previous PR markers. It reconstructs the edits in memory and compares each file's SHA-256 to the tested version. No target code runs locally and GitHub credentials stay on the user's machine.
+3. **Publish from your account.** The publisher creates a new branch on your personal fork and verifies the author, branch, commit and marker after opening the PR. It stops if the account or upstream has changed or the outcome is uncertain. No blind retries. Change packages are limited to 96 KB and 12 regular UTF-8 source or documentation files. Hidden files, workflows, binaries, deletions and renames are excluded.
+
 ## Cloud execution and limits
 
-- **Dispatch**　The [launcher](skills/openreset/scripts/cloud.py) starts from an empty directory. After a readiness check it sends the [workflow](skills/openreset/references/worker.md) and your request to the same cloud thread. It does not package your working tree. Tasks already in Codex Cloud run there directly. Failed dispatch stops without local fallback.
+- **Dispatch**　The [launcher](skills/openreset/scripts/cloud.py) starts from an empty directory. After a readiness check it sends the [workflow](skills/openreset/references/worker.md) and your request to the same cloud thread. It does not package your working tree. A cloud-only chat without a local coordinator can prepare changes but cannot publish. Failed dispatch stops without local fallback.
 - **Progress**　Keep the local coordinator running to dispatch later rounds. It tracks the latest batch only. Time keeps running during pauses. Resuming preserves the original allowance baseline and stops at reset. Check the original thread after a disconnect. A batch can finish short of its target when candidates run out or two rounds yield no deliveries. PRs are sequential and permission cannot be saved as a preference.
 - **Budget**　Before the cloud check and each round, the launcher reads personal plan limits via [Codex App Server](https://developers.openai.com/codex/app-server/) and rounds the allowance down to whole percentage points. Other sessions affect these readings. A pause, time limit or budget cannot forcibly interrupt an active round, so actual use can exceed the plan. Unverified plans, extra credits and inconsistent readings stop dispatch. No automatic top-ups or paid API fallback.
 - **Local state**　The coordinator keeps preferences and progress in `.openreset` in your home directory, including repo names, a thread ID, a hashed account identifier and usage readings. It stores no credentials, raw prompts or target code there.
 - **Duplicates**　The marker `<!-- OpenReset:v1 -->` coexists with legacy OpenToken and TokensForEveryone markers. Edits and concurrent users can still cause duplicates.
-- **Verified scope**　Cloud startup, thread resumption, allowance readings and a low-budget stop have been tested live. Batch scheduling and GPT comparison reports have been simulated offline. Full third-party contributions, concurrency at scale and actual budget overruns remain unverified.
+- **Verified scope**　Cloud startup, thread resumption, allowance readings and a low-budget stop have been tested live. Anonymous cloud reads, public search, local account checks and upstream verification have also been tested live. Multi-user publishing is covered by offline simulations. Third-party writes, concurrency at scale and actual budget overruns remain unverified.
 
 [Offline tests](tests) · [Skill entry point](skills/openreset/SKILL.md) · [MIT license](LICENSE) · [Changelog in Chinese](README.md#开发记录)
 

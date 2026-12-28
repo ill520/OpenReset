@@ -1,4 +1,4 @@
-"""Read public PR history with the cloud coordinator's GitHub CLI."""
+"""Read all public PRs with the local publisher's GitHub CLI."""
 
 import argparse
 import json
@@ -58,7 +58,7 @@ def main():
     try:
         number = find_marker(repo)
     except (OSError, subprocess.SubprocessError, json.JSONDecodeError, UnicodeError):
-        print("暂缓。请核对云端 gh、只读权限、网络和 GitHub 限流后重查。", file=sys.stderr)
+        print("暂缓。请核对本机 gh、只读权限、网络和 GitHub 限流后重查。", file=sys.stderr)
         return 2
     except ValueError as error:
         print(f"暂缓。{error}", file=sys.stderr)

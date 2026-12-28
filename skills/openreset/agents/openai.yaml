@@ -1,5 +1,5 @@
 interface:
   display_name: "OpenReset"
   icon_small: "./assets/openreset.svg"
-  short_description: "在 Codex 云端优化活跃的开源项目，用实测数据验证 GPT 重构效果"
+  short_description: "在 Codex 云端优化和测试开源项目，用自己的 GitHub 账号投稿"
   default_prompt: "使用 $openreset 开始项目优化，给我重构前后的测试对比，先不投稿。"

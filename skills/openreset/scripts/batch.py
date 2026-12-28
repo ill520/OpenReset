@@ -7,9 +7,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 if __package__:
-    from . import controls, usage
+    from . import controls, publish, usage
 else:
     import controls
+    import publish
     import usage
 
 
@@ -46,6 +47,8 @@ def status(state):
              f'状态：{state.get("reason", state["phase"])}']
     if state["thread"]:
         lines.append("Cloud thread: " + state["thread"])
+    if state.get("pending"):
+        lines.append("待核对投稿：" + state["pending"])
     if state["latest"]:
         lines.append("上次读数：" + usage.summary(state["baseline"], state["latest"], plan))
     for item in state["done"][-10:]:
@@ -78,7 +81,7 @@ def resume(state, thread, changes):
         if len(names) != 1:
             raise controls.ControlError("有多份改动，请先在原云端线程选定要提交的改动。")
         plan = {**plan, "repo": names, "count": 1}
-        state = {**state, "done": [], "skipped": []}
+        state = {**state, "done": [], "skipped": [], "prior_mode": state["plan"]["mode"]}
     # A pause belongs to one dispatch attempt. Preserve its original clock and budget.
     resumed = {**state, "plan": controls.settings(plan, changes),
                "batch": uuid.uuid4().hex, "phase": "ready"}
@@ -137,6 +140,11 @@ class Batch:
         plan = state["plan"]
         instructions = WORKER.read_text(encoding="utf-8")
         print(controls.describe(plan), flush=True)
+        if plan["mode"] == "pr":
+            login = publish.identity()
+            if login != state.setdefault("publisher", login):
+                raise controls.ControlError("本机 GitHub 账号发生变化，不能继续原投稿批次。")
+            print("本机 GitHub 投稿账号：" + login, flush=True)
         if not state["thread"]:
             self.gate()
             self.save("checking", "正在确认云端环境")
@@ -156,6 +164,8 @@ class Batch:
                 break
             self.gate()
             state["round"] += 1
+            if plan["mode"] == "pr":
+                order["prior_mode"] = state.get("prior_mode", "optimize")
             payload = {"request": request, "order": order, "round": state["round"]}
             prompt = instructions + "\n\n用户任务 JSON\n" + json.dumps(payload, ensure_ascii=False)
             self.save("working", f'第 {state["round"]} 轮正在云端处理')
@@ -164,8 +174,17 @@ class Batch:
                 raise controls.ControlError("云端线程发生变化，请核对原任务。")
             if answer.startswith("OPENRESET_UNVERIFIED"):
                 raise controls.ControlError("工作线程无法确认云端环境，已停下。")
-            print(answer, flush=True)
+            # The last line can contain source code. Never echo a publication payload.
+            print(answer.rpartition("\n")[0] if plan["mode"] == "pr" else answer, flush=True)
             done, skipped, more = controls.receipt(answer, order, visited)
+            if plan["mode"] == "pr" and done:
+                entry = done[0]
+                delivery = entry.pop("delivery")
+                state["pending"] = entry["repo"]
+                self.save("working", "正在本机核对并投稿，请勿重复启动")
+                entry["url"] = publish.submit(entry["repo"], delivery, order, state["publisher"], self.gate)
+                del state["pending"]
+                print("已回读确认 " + entry["url"], flush=True)
             state["done"].extend(done)
             state["skipped"].extend(skipped)
             visited.extend([item["repo"] for item in done] + skipped)

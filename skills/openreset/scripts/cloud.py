@@ -1,4 +1,4 @@
-"""Launch OpenReset work exclusively via the installed Codex Cloud CLI."""
+"""Run development in Codex Cloud and publish only via the local GitHub CLI."""
 
 import argparse
 import json
