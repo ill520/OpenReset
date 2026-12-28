@@ -1,4 +1,9 @@
-# OpenToken
+# OpenReset
+
+## 2026-12-28 · OpenReset 更名
+
+- Codex · main · 基于 489881b 修改仓库、简介、宣传图、README、Skill 入口与标记。保留旧版历史水印识别。
+- 仓库已更名为 ill520/OpenReset，原仓库 ID 不变。14 项离线测试通过。已核对安装副本、ZIP、README 本地链接与图标。云端实际投稿未测。
 
 ## 2026-12-28 · OpenToken 首版
 

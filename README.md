@@ -1,10 +1,10 @@
-# OpenToken
+# OpenReset
 
 让token走进人民群众 让算力造福千家万户
 
-OpenToken 是一份独立的 Codex Skill。它帮助你在 Codex Cloud 中寻找仍有人维护的低星开源项目，围绕真实需求准备补丁，并按授权提交 PR。
+OpenReset 是一份独立的 Codex Skill。额度重置前，用闲置额度为仍在维护的低星开源项目修复问题、补充测试。你可以先看补丁，再决定是否提交 PR。
 
-![OpenToken，按下 RESET，深山里的村庄亮起万家灯火](assets/OpenToken.png)
+![OpenReset，按下 RESET，深山里的村庄亮起万家灯火](assets/OpenReset.png)
 
 *社区创作的 AI 插画。画面为虚构场景，项目独立于 OpenAI，未获画中人物代言。*
 
@@ -13,14 +13,14 @@ OpenToken 是一份独立的 Codex Skill。它帮助你在 Codex Cloud 中寻找
 1. 在 Codex 窗口发送下面的安装请求。已有本地安装的用户可跳过。
 
    ```text
-   $skill-installer 请从 https://github.com/ill520/OpenToken/tree/main/skills/opentoken 安装 OpenToken
+   $skill-installer 请从 https://github.com/ill520/OpenReset/tree/main/skills/openreset 安装 OpenReset
    ```
 
-2. 重新打开 Codex，选择能访问 GitHub 的 **Cloud** 工作环境。若云端看不到本机 Skill，在本机窗口发出第 3 步的请求，复制返回的任务说明到云端。也可把 [SKILL.md](skills/opentoken/SKILL.md) 正文和请求一起发给云端。
+2. 重新打开 Codex，选择能访问 GitHub 的 **Cloud** 工作环境。若云端看不到本机 Skill，在本机窗口发出第 3 步的请求，复制返回的任务说明到云端。也可把 [SKILL.md](skills/openreset/SKILL.md) 正文和请求一起发给云端。
 3. 在对话中发送第一条指令。
 
    ```text
-   $opentoken 帮助 1 个 Python 项目，先准备补丁，不提交 PR。
+   $openreset 帮助 1 个 Python 项目，先准备补丁，不提交 PR。
    ```
 
 | 想做什么 | 在同一窗口发送 |
@@ -39,9 +39,9 @@ OpenToken 是一份独立的 Codex Skill。它帮助你在 Codex Cloud 中寻找
 
 ## 能力与边界
 
-云端协调者使用 Python 3 标准库脚本核算维护日期，并可用已授权的 GitHub CLI 只读检查所有状态的 PR。新 PR 标记为 `<!-- OpenToken:v1 -->`，同时识别旧版 TokensForEveryone 标记。标记可被删除或复制，无法在不同用户间锁定仓库。
+云端协调者使用 Python 3 标准库脚本核算维护日期，并可用已授权的 GitHub CLI 只读检查所有状态的 PR。新 PR 标记为 `<!-- OpenReset:v1 -->`，同时识别旧版 OpenToken 和 TokensForEveryone 标记。标记可被删除或复制，无法在不同用户间锁定仓库。
 
-其余步骤由 Codex 按 [工作说明](skills/opentoken/SKILL.md) 执行。并发、隔离、独立复核、额度读取、跨仓库写入和进度保留受云端能力限制。默认预留 10% 额度，无法确认计费或预算时暂停批量任务。Skill 无法代替账户计费设置，也没有常驻后台服务。中断前请保留当前线程和进度记录。
+其余步骤由 Codex 按 [工作说明](skills/openreset/SKILL.md) 执行。并发、隔离、独立复核、额度读取、跨仓库写入和进度保留受云端能力限制。默认预留 10% 额度，无法确认计费或预算时暂停批量任务。Skill 无法代替账户计费设置，也没有常驻后台服务。中断前请保留当前线程和进度记录。
 
 ## 验证与许可
 
@@ -50,3 +50,4 @@ OpenToken 是一份独立的 Codex Skill。它帮助你在 Codex Cloud 中寻找
 ## 开发记录
 
 - 2026-12-28 · 首版提供云端公益贡献 Skill、可调的维护日期筛选、历史 PR 水印检查和海报。云端完整投稿流程尚未实测。
+- 2026-12-28 · 项目更名为 OpenReset，更新宣传图、安装链接和调用名 `$openreset`，继续识别旧版 PR 水印。

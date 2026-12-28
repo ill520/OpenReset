@@ -9,7 +9,7 @@ import sys
 
 REPOSITORY = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}")
 MARKER = re.compile(
-    r"<!--\s*(?:(?:OpenToken|TokensForEveryone):v1\s*"
+    r"<!--\s*(?:(?:OpenReset|OpenToken|TokensForEveryone):v1\s*"
     r"|TokensForEveryone[ \t]*\r?\n(?:(?!-->)[\s\S])*?)-->",
     re.IGNORECASE,
 )

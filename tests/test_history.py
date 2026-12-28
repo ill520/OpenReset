@@ -2,7 +2,7 @@ import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
-from skills.opentoken.scripts.history import find_marker, page_from_github
+from skills.openreset.scripts.history import find_marker, page_from_github
 
 
 REPO = "sample/example"
@@ -11,13 +11,13 @@ FULL = [{"number": n, "body": None} for n in range(1, 101)]
 
 class HistoryTests(unittest.TestCase):
     def test_new_and_legacy(self):
-        for text in ["<!-- OpenToken:v1 -->", "<!--TokensForEveryone:v1-->",
+        for text in ["<!-- OpenReset:v1 -->", "<!-- OpenToken:v1 -->", "<!--TokensForEveryone:v1-->",
                      "<!-- TokensForEveryone\r\nVersion: 1.0\r\n-->"]:
             fetch = Mock(return_value=[{"number": 7, "body": text}])
             self.assertEqual(find_marker(REPO, fetch), 7)
 
     def test_follow_pages(self):
-        fetch = Mock(side_effect=[FULL, [{"number": 109, "body": "<!-- OpenToken:v1 -->"}]])
+        fetch = Mock(side_effect=[FULL, [{"number": 109, "body": "<!-- OpenReset:v1 -->"}]])
         self.assertEqual(find_marker(REPO, fetch), 109)
         fetch.assert_called_with(REPO, 2)
 
@@ -25,7 +25,7 @@ class HistoryTests(unittest.TestCase):
         self.assertIsNone(find_marker(REPO, Mock(side_effect=[FULL, []])))
 
     def test_plain_mention(self):
-        fetch = Mock(return_value=[{"number": 3, "body": "Mention OpenToken:v1 here."}])
+        fetch = Mock(return_value=[{"number": 3, "body": "Mention OpenReset:v1 here."}])
         self.assertIsNone(find_marker(REPO, fetch))
 
     def test_failed_second_page(self):
@@ -45,7 +45,7 @@ class HistoryTests(unittest.TestCase):
                 find_marker(repo, fetch)
         fetch.assert_not_called()
 
-    @patch("skills.opentoken.scripts.history.subprocess.run")
+    @patch("skills.openreset.scripts.history.subprocess.run")
     def test_read_only_all_states(self, run):
         run.return_value.stdout = b"[]"
         self.assertEqual(page_from_github(REPO, 2), [])

@@ -1,7 +1,7 @@
 import unittest
 from datetime import date, timedelta
 
-from skills.opentoken.scripts.activity import assess
+from skills.openreset.scripts.activity import assess
 
 
 class ActivityTests(unittest.TestCase):

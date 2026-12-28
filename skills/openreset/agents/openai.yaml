@@ -1,0 +1,5 @@
+interface:
+  display_name: "OpenReset"
+  icon_small: "./assets/openreset.svg"
+  short_description: "在 Codex 云端筛选近期活跃的小型开源项目，调研并准备公益补丁"
+  default_prompt: "使用 $openreset 在云端帮助 1 个近期活跃的项目，先准备补丁。"
